@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blackwood & Sons Butcher Co.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --yellow: #f5c400;
+      --yellow-dim: #f5c40022;
+      --black: #111111;
+      --gray-900: #1f1f1f;
+      --gray-700: #444;
+      --gray-500: #777;
+      --gray-200: #d4d4d4;
+      --gray-100: #efefef;
+      --gray-50: #f8f8f8;
+      --white: #ffffff;
+      --red: #cc1f1f;
+      --mono: 'JetBrains Mono', 'Courier New', monospace;
+      --sans: 'Inter', Arial, Helvetica, sans-serif;
+    }
+
+    html { font-size: 14px; }
+    body {
+      font-family: var(--sans);
+      background: var(--white);
+      color: var(--black);
+      line-height: 1.4;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--black);
+      color: var(--white);
+      border-bottom: 3px solid var(--yellow);
+      position: sticky;
+      top: 0;
+      z-index: 200;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      height: 52px;
+      gap: 16px;
+    }
+    .logo {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      flex-shrink: 0;
+    }
+    .logo-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: -0.01em;
+    }
+    .logo-sub {
+      font-size: 0.65rem;
+      color: #888;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* BTC ticker strip */
+    .btc-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+    }
+    .btc-label {
+      color: #888;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .btc-price {
+      color: var(--yellow);
+      font-weight: 500;
+    }
+    .btc-updated {
+      color: #666;
+      font-size: 0.65rem;
+    }
+
+    /* Currency toggle */
+    .currency-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+    }
+    .toggle-label {
+      color: #888;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .toggle-switch {
+      display: flex;
+      background: #2a2a2a;
+      border: 1px solid #444;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .toggle-option {
+      padding: 4px 10px;
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #888;
+      transition: background 0.1s, color 0.1s;
+      border: none;
+      background: none;
+      font-family: var(--mono);
+      letter-spacing: 0.04em;
+    }
+    .toggle-option.active {
+      background: var(--yellow);
+      color: var(--black);
+    }
+
+    .cart-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--yellow);
+      color: var(--black);
+      border: none;
+      padding: 6px 12px;
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: background 0.1s;
+      border-radius: 2px;
+      white-space: nowrap;
+    }
+    .cart-btn:hover { background: #ffe03a; }
+    .cart-badge {
+      background: var(--black);
+      color: var(--yellow);
+      border-radius: 2px;
+      padding: 1px 5px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+    .cart-badge.hidden { display: none; }
+
+    /* ── Breadcrumb / section ── */
+    .section-bar {
+      background: var(--gray-50);
+      border-bottom: 1px solid var(--gray-200);
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .section-bar h1 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gray-900);
+    }
+    .section-bar p {
+      font-size: 0.72rem;
+      color: var(--gray-500);
+    }
+
+    /* ── Product grid ── */
+    .grid-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0;
+    }
+    .product-grid {
+      display: grid;
+      /* pure CSS responsive — no JS, no breakpoint hacks */
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1px;
+      background: var(--gray-200); /* gap colour = border colour */
+      border: 1px solid var(--gray-200);
+    }
+
+    /* ── Product card (McMaster style) ── */
+    .product-card {
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      transition: background 0.1s;
+    }
+    .product-card:hover { background: var(--gray-50); }
+
+    .card-img-wrap {
+      position: relative;
+      aspect-ratio: 4/3;
+      overflow: hidden;
+      background: var(--gray-100);
+      border-bottom: 1px solid var(--gray-200);
+    }
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+    .product-card:hover .card-img-wrap img { transform: scale(1.03); }
+
+    .grade-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: var(--black);
+      color: var(--yellow);
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 3px 6px;
+      text-transform: uppercase;
+    }
+
+    .card-body {
+      padding: 10px 12px 0;
+      flex: 1;
+    }
+    .cut-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--black);
+      line-height: 1.2;
+    }
+    .cut-desc {
+      font-size: 0.72rem;
+      color: var(--gray-500);
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+
+    /* price table */
+    .price-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.75rem;
+    }
+    .price-table td {
+      padding: 3px 0;
+      border-top: 1px solid var(--gray-100);
+      vertical-align: middle;
+    }
+    .price-table tr:first-child td { border-top: none; }
+    .price-key {
+      color: var(--gray-500);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 0.65rem;
+      width: 90px;
+    }
+    .price-val {
+      font-family: var(--mono);
+      font-weight: 500;
+      color: var(--black);
+      text-align: right;
+    }
+    .price-val.flash {
+      animation: priceflash 1s ease-out;
+    }
+    @keyframes priceflash {
+      0%   { color: var(--yellow); }
+      100% { color: inherit; }
+    }
+    .sats-val {
+      font-size: 0.7rem;
+      color: var(--gray-700);
+    }
+    .price-main { font-size: 0.92rem; color: var(--black); }
+
+    /* quantity + add row */
+    .card-actions {
+      padding: 10px 12px 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-top: 1px solid var(--gray-100);
+      margin-top: 10px;
+    }
+    .qty-group {
+      display: flex;
+      align-items: stretch;
+      border: 1px solid var(--gray-200);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .qty-btn {
+      width: 26px;
+      background: var(--gray-50);
+      border: none;
+      color: var(--gray-700);
+      cursor: pointer;
+      font-size: 1rem;
+      font-family: var(--mono);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.1s;
+    }
+    .qty-btn:hover { background: var(--gray-200); }
+    .qty-input {
+      width: 32px;
+      border: none;
+      border-left: 1px solid var(--gray-200);
+      border-right: 1px solid var(--gray-200);
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--white);
+    }
+    .qty-input:focus { outline: none; background: #fffcee; }
+
+    .add-btn {
+      flex: 1;
+      background: var(--yellow);
+      color: var(--black);
+      border: none;
+      padding: 6px 10px;
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: background 0.1s, transform 0.08s;
+    }
+    .add-btn:hover { background: #ffe03a; }
+    .add-btn:active { transform: scale(0.97); }
+    .add-btn.added {
+      background: #e8f5e8;
+      color: #2d6a2d;
+    }
+
+    /* ── Cart Drawer ── */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .overlay.open { opacity: 1; pointer-events: all; }
+
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(400px, 100vw);
+      height: 100%;
+      background: var(--white);
+      border-left: 1px solid var(--gray-200);
+      z-index: 301;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(0.4,0,0.2,1);
+    }
+    .cart-drawer.open { transform: none; }
+
+    .drawer-header {
+      background: var(--black);
+      color: var(--white);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--yellow);
+    }
+    .drawer-header h3 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .drawer-close {
+      background: none;
+      border: none;
+      color: #888;
+      cursor: pointer;
+      font-size: 1.2rem;
+      line-height: 1;
+      padding: 4px;
+    }
+    .drawer-close:hover { color: var(--white); }
+
+    .drawer-items { flex: 1; overflow-y: auto; }
+    .drawer-empty {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--gray-500);
+      font-size: 0.82rem;
+    }
+
+    .cart-item {
+      display: grid;
+      grid-template-columns: 56px 1fr auto;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--gray-100);
+      align-items: start;
+    }
+    .ci-img { width: 56px; height: 56px; object-fit: cover; display: block; border: 1px solid var(--gray-200); }
+    .ci-name { font-size: 0.82rem; font-weight: 600; }
+    .ci-sub { font-size: 0.7rem; color: var(--gray-500); margin-top: 2px; }
+    .ci-qty {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .ci-qty button {
+      width: 20px;
+      height: 20px;
+      border: 1px solid var(--gray-200);
+      background: var(--gray-50);
+      cursor: pointer;
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+    .ci-qty span { font-family: var(--mono); font-size: 0.8rem; width: 20px; text-align: center; }
+    .ci-rm { font-size: 0.65rem; color: var(--gray-500); cursor: pointer; margin-left: 4px; }
+    .ci-rm:hover { color: var(--red); }
+    .ci-total { font-family: var(--mono); font-size: 0.88rem; font-weight: 600; white-space: nowrap; }
+
+    .drawer-footer {
+      border-top: 1px solid var(--gray-200);
+      padding: 16px;
+    }
+    .drawer-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+    .drawer-total-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gray-500);
+    }
+    .drawer-total-val {
+      font-family: var(--mono);
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .checkout-btn {
+      width: 100%;
+      background: var(--yellow);
+      color: var(--black);
+      border: none;
+      padding: 10px;
+      font-family: var(--sans);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+    .checkout-btn:hover { background: #ffe03a; }
+    .drawer-note { font-size: 0.65rem; color: var(--gray-500); margin-top: 8px; text-align: center; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(60px);
+      background: var(--black);
+      color: var(--white);
+      padding: 8px 16px;
+      font-size: 0.78rem;
+      border-left: 3px solid var(--yellow);
+      z-index: 400;
+      transition: transform 0.25s;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--gray-50);
+      border-top: 1px solid var(--gray-200);
+      padding: 20px;
+      font-size: 0.72rem;
+      color: var(--gray-500);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    footer strong { color: var(--black); }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .btc-strip { display: none; }
+    }
+    @media (max-width: 560px) {
+      .toggle-label { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="logo">
+      <span class="logo-name">Blackwood & Sons</span>
+      <span class="logo-sub">Good beef at fair prices</span>
+    </div>
+
+    <div class="btc-strip">
+      <span class="btc-label">BTC/USD</span>
+      <span class="btc-price" id="btc-price">—</span>
+      <span class="btc-updated" id="btc-updated"></span>
+    </div>
+
+    <div class="currency-toggle">
+      <span class="toggle-label">Prices in</span>
+      <div class="toggle-switch">
+        <button class="toggle-option active" id="toggle-usd" onclick="setCurrency('usd')">USD</button>
+        <button class="toggle-option" id="toggle-btc" onclick="setCurrency('btc')">BTC</button>
+      </div>
+    </div>
+
+    <button class="cart-btn" onclick="toggleCart()">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+        <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3H.5a.5.5 0 0 1-.5-.5zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>
+      </svg>
+      Cart
+      <span class="cart-badge hidden" id="cart-count">0</span>
+    </button>
+  </div>
+</header>
+
+<div class="section-bar">
+  <h1>Beef · All Cuts</h1>
+  <p>Price per lb + per unit. Based on live BTC/USD rate.</p>
+</div>
+
+<div class="grid-container">
+  <div class="product-grid" id="product-grid"></div>
+</div>
+
+<footer>
+  <div><strong>Blackwood & Sons Butcher Co.</strong> · 123 Market St, Chicago IL · Mon–Sat 8am–6pm</div>
+  <div>Dry-aged in-house · USDA inspected · Minimum order 1 lb</div>
+</footer>
+
+<!-- Cart -->
+<div class="overlay" id="overlay" onclick="toggleCart()"></div>
+<div class="cart-drawer" id="cart-drawer">
+  <div class="drawer-header">
+    <h3>Your Order</h3>
+    <button class="drawer-close" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="drawer-items" id="drawer-items"></div>
+  <div class="drawer-footer" id="drawer-footer" style="display:none">
+    <div class="drawer-total-row">
+      <span class="drawer-total-label">Estimated Total</span>
+      <span class="drawer-total-val" id="drawer-total">$0.00</span>
+    </div>
+    <button class="checkout-btn" onclick="toast('Demo — no backend!')">Proceed to Checkout</button>
+    <div class="drawer-note">Final price based on actual weight at pickup</div>
+  </div>
+</div>
+
+<div class="toast" id="toast-el"></div>
+
+<script>
+// ── Tiny signals ──
+// Each signal holds a value and a set of subscriber effects.
+// Effects auto-track which signals they read; signals re-run effects on change.
+let _activeEffect = null;
+
+function signal(initial) {
+  let _val = initial;
+  const _subs = new Set();
+  return {
+    get() {
+      if (_activeEffect) _subs.add(_activeEffect);
+      return _val;
+    },
+    set(v) {
+      if (v === _val) return;
+      _val = v;
+      for (const fn of [..._subs]) fn();
+    },
+    peek() { return _val; }, // read without subscribing
+  };
+}
+
+function effect(fn) {
+  const run = () => { _activeEffect = run; fn(); _activeEffect = null; };
+  run();
+}
+
+// ── Products (base price in satoshis per lb) ──
+const CUTS = [
+  {
+    id: 1, name: 'Prime Ribeye', grade: 'USDA Prime',
+    desc: 'Dry-aged 28 days. Rich marbling, exceptional flavor.',
+    satsPerLb: 41000, avgLb: 1.5, unit: 'per steak (~1.5 lb)', pack: 1,
+    img: 'images/ribeye.jpg',
+  },
+  {
+    id: 2, name: 'New York Strip', grade: 'USDA Prime',
+    desc: 'Bold, beefy flavor. Firm texture, good fat cap.',
+    satsPerLb: 34000, avgLb: 1.2, unit: 'per steak (~1.2 lb)', pack: 1,
+    img: 'images/nystrip.jpg',
+  },
+  {
+    id: 3, name: 'Filet Mignon', grade: 'USDA Prime',
+    desc: 'Most tender cut. Lean, buttery. 2-pack.',
+    satsPerLb: 62000, avgLb: 0.5, unit: '2-pack (~0.5 lb each)', pack: 2,
+    img: 'images/filet.jpg',
+  },
+  {
+    id: 4, name: 'T-Bone Steak', grade: 'USDA Choice',
+    desc: 'Strip + tenderloin on the bone. Best on high heat.',
+    satsPerLb: 39000, avgLb: 1.8, unit: 'per steak (~1.8 lb)', pack: 1,
+    img: 'images/tbone.jpg',
+  },
+  {
+    id: 5, name: 'Porterhouse', grade: 'USDA Prime',
+    desc: 'Larger tenderloin than T-Bone. King of steaks.',
+    satsPerLb: 46000, avgLb: 2.2, unit: 'per steak (~2.2 lb)', pack: 1,
+    img: 'images/porterhouse.jpg',
+  },
+  {
+    id: 6, name: 'Flank Steak', grade: 'USDA Choice',
+    desc: 'Lean, intensely flavored. Marinate, slice thin.',
+    satsPerLb: 22000, avgLb: 2.0, unit: 'whole flank (~2 lb)', pack: 1,
+    img: 'images/flank.jpg',
+  },
+  {
+    id: 7, name: 'Skirt Steak', grade: 'USDA Choice',
+    desc: 'High fat, high flavor. Go-to for fajitas and BBQ.',
+    satsPerLb: 20000, avgLb: 1.5, unit: 'per cut (~1.5 lb)', pack: 1,
+    img: 'images/skirt.jpg',
+  },
+  {
+    id: 8, name: 'Whole Brisket', grade: 'USDA Choice',
+    desc: 'Full packer (flat + point). Built for the smoker.',
+    satsPerLb: 15000, avgLb: 12.0, unit: 'whole packer (~12 lb avg)', pack: 1,
+    img: 'images/brisket.jpg',
+  },
+  {
+    id: 9, name: 'Chuck Roast', grade: 'USDA Choice',
+    desc: 'Well-marbled, collagen-rich. Braise low and slow.',
+    satsPerLb: 13000, avgLb: 3.0, unit: 'per roast (~3 lb)', pack: 1,
+    img: 'images/chuck.jpg',
+  },
+];
+
+// ── Reactive state ──
+const $btcUsd    = signal(null);
+const $currency  = signal('usd');
+const cart = {};
+const qtys = {};
+CUTS.forEach(c => { qtys[c.id] = 1; });
+
+// ── Price helpers (pure, take explicit values — no signal reads) ──
+function unitSats(cut) { return cut.satsPerLb * cut.avgLb * cut.pack; }
+
+function satsToUsd(sats, btc) {
+  if (!btc) return '…';
+  return '$' + (sats * btc / 1e8).toFixed(2);
+}
+function formatSats(sats) {
+  if (sats >= 1e6) return (sats / 1e6).toFixed(2) + 'M sats';
+  if (sats >= 1e3) return (sats / 1e3).toFixed(1) + 'k sats';
+  return sats + ' sats';
+}
+function priceLine(sats, btc, cur) {
+  return cur === 'btc' ? formatSats(sats) : satsToUsd(sats, btc);
+}
+
+// ── Flash a single element ──
+function flash(el) {
+  el.classList.remove('flash');
+  void el.offsetWidth; // force reflow to restart animation
+  el.classList.add('flash');
+}
+
+// ── BTC ticker fetch ──
+async function fetchBtcPrice() {
+  try {
+    const r = await fetch('https://api.coinbase.com/v2/exchange-rates?currency=BTC');
+    const d = await r.json();
+    const price = parseFloat(d.data.rates.USD);
+    if (price) $btcUsd.set(price); // signal update triggers all subscribed effects
+  } catch (e) {}
+}
+
+// ── Render static grid structure once ──
+// Price cells are left with stable IDs; effects update them reactively.
+function mountGrid() {
+  document.getElementById('product-grid').innerHTML = CUTS.map(cut => `
+    <div class="product-card">
+      <div class="card-img-wrap">
+        <img src="${cut.img}" alt="${cut.name}" loading="lazy"
+          onerror="this.src='https://images.unsplash.com/photo-1546964124-0cce460c38d9?w=600&q=80&fit=crop'" />
+        <span class="grade-badge">${cut.grade}</span>
+      </div>
+      <div class="card-body">
+        <div class="cut-name">${cut.name}</div>
+        <div class="cut-desc">${cut.desc}</div>
+        <table class="price-table">
+          <tr>
+            <td class="price-key">Per lb</td>
+            <td class="price-val price-main" id="plb-${cut.id}">…</td>
+          </tr>
+          <tr>
+            <td class="price-key">${cut.unit}</td>
+            <td class="price-val" id="punit-${cut.id}">…</td>
+          </tr>
+        </table>
+      </div>
+      <div class="card-actions">
+        <div class="qty-group">
+          <button class="qty-btn" onclick="changeQty(${cut.id},-1)">−</button>
+          <input class="qty-input" type="number" id="qty-${cut.id}" value="1" min="1"
+            onchange="qtys[${cut.id}]=Math.max(1,parseInt(this.value)||1);this.value=qtys[${cut.id}]" />
+          <button class="qty-btn" onclick="changeQty(${cut.id},1)">+</button>
+        </div>
+        <button class="add-btn" id="add-${cut.id}" onclick="addToCart(${cut.id})">Add to Cart</button>
+      </div>
+    </div>`).join('');
+
+  // Bind one effect per card — updates only text nodes, never touches images
+  CUTS.forEach(cut => {
+    const plbEl   = document.getElementById(`plb-${cut.id}`);
+    const punitEl = document.getElementById(`punit-${cut.id}`);
+    const uSats = unitSats(cut);
+    let prevBtc = null;
+
+    effect(() => {
+      const btc = $btcUsd.get();   // subscribe to BTC price
+      const cur = $currency.get(); // subscribe to currency toggle
+
+      // Only flash on actual BTC price change (not on currency switch)
+      const btcChanged = btc !== null && btc !== prevBtc;
+      prevBtc = btc;
+
+      plbEl.textContent   = priceLine(cut.satsPerLb, btc, cur);
+      punitEl.textContent = priceLine(uSats, btc, cur);
+
+      if (btcChanged) { flash(plbEl); flash(punitEl); }
+    });
+  });
+
+  // BTC header ticker — separate effect
+  effect(() => {
+    const btc = $btcUsd.get();
+    document.getElementById('btc-price').textContent =
+      btc ? '$' + btc.toLocaleString('en-US', { maximumFractionDigits: 0 }) : '—';
+    if (btc) {
+      document.getElementById('btc-updated').textContent =
+        new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+  });
+}
+
+function changeQty(id, delta) {
+  qtys[id] = Math.max(1, (qtys[id] || 1) + delta);
+  const el = document.getElementById(`qty-${id}`);
+  if (el) el.value = qtys[id];
+}
+
+function addToCart(id) {
+  const cut = CUTS.find(c => c.id === id);
+  const qty = parseInt(document.getElementById(`qty-${id}`)?.value) || qtys[id];
+  if (!cart[id]) cart[id] = { ...cut, qty: 0 };
+  cart[id].qty += qty;
+
+  const btn = document.getElementById(`add-${id}`);
+  if (btn) { btn.textContent = '✓ Added'; btn.classList.add('added'); }
+  setTimeout(() => { if (btn) { btn.textContent = 'Add to Cart'; btn.classList.remove('added'); } }, 1400);
+
+  showToast(`${qty} lb${qty > 1 ? 's' : ''} of ${cut.name} added`);
+  renderCart();
+}
+
+// ── Cart (re-rendered on mutation, not on price tick) ──
+function renderCart() {
+  const btc = $btcUsd.peek();
+  const cur = $currency.peek();
+  const items = Object.values(cart);
+  const totalSats = items.reduce((s, i) => s + unitSats(i) * i.qty, 0);
+  const count = items.reduce((s, i) => s + i.qty, 0);
+
+  const countEl = document.getElementById('cart-count');
+  countEl.textContent = count;
+  countEl.classList.toggle('hidden', count === 0);
+
+  const itemsEl  = document.getElementById('drawer-items');
+  const footerEl = document.getElementById('drawer-footer');
+
+  if (items.length === 0) {
+    itemsEl.innerHTML = `<div class="drawer-empty">Cart is empty.<br>Add a cut to get started.</div>`;
+    footerEl.style.display = 'none';
+    return;
+  }
+
+  footerEl.style.display = 'block';
+  document.getElementById('drawer-total').textContent = priceLine(totalSats, btc, cur);
+
+  itemsEl.innerHTML = items.map(item => `
+    <div class="cart-item">
+      <img class="ci-img" src="${item.img}" alt="${item.name}" />
+      <div>
+        <div class="ci-name">${item.name}</div>
+        <div class="ci-sub">${priceLine(item.satsPerLb, btc, cur)}/lb · ${item.unit}</div>
+        <div class="ci-qty">
+          <button onclick="cartQty(${item.id},-1)">−</button>
+          <span>${item.qty}</span>
+          <button onclick="cartQty(${item.id},1)">+</button>
+          <span class="ci-rm" onclick="removeFromCart(${item.id})">Remove</span>
+        </div>
+      </div>
+      <div class="ci-total">${priceLine(unitSats(item) * item.qty, btc, cur)}</div>
+    </div>
+  `).join('');
+}
+
+function cartQty(id, delta) {
+  if (!cart[id]) return;
+  cart[id].qty = Math.max(1, cart[id].qty + delta);
+  renderCart();
+}
+function removeFromCart(id) { delete cart[id]; renderCart(); }
+
+// ── Currency toggle ──
+function setCurrency(c) {
+  $currency.set(c); // effects auto-update price cells
+  document.getElementById('toggle-usd').classList.toggle('active', c === 'usd');
+  document.getElementById('toggle-btc').classList.toggle('active', c === 'btc');
+  renderCart(); // cart uses peek(), needs manual refresh on toggle
+}
+
+function toggleCart() {
+  document.getElementById('cart-drawer').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast-el');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ── Init ──
+mountGrid();
+fetchBtcPrice();
+setInterval(fetchBtcPrice, 30000);
+</script>
+</body>
+</html>
